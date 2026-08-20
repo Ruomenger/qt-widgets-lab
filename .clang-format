@@ -1,0 +1,46 @@
+# Go 风格取向:大括号一律同行(Attach)、指针左贴类型、120 列、4 空格缩进。
+# 以 LLVM 风格为基底微调 —— LLVM 本身就是 Attach 派,需要覆盖的键最少。
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+AccessModifierOffset: -4
+
+# Go 风格核心:所有大括号不换行
+BreakBeforeBraces: Attach
+
+# int* p 而非 int *p
+PointerAlignment: Left
+DerivePointerAlignment: false
+
+# Go 风格:控制流永远带大括号(clang-format 会自动补上缺失的大括号)
+InsertBraces: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+
+# include 分组排序:1) Qt 头  2) C++ 标准库  3) 其他第三方  4) 本项目(引号)
+# 各 .cpp 对应的自身头文件(main header)自动获得优先级 0,固定排最前
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<Q[A-Za-z0-9_]+>$|^<Qt[A-Za-z0-9]+/'
+    Priority: 1
+  - Regex: '^<[a-z_0-9]+>$'
+    Priority: 2
+  - Regex: '^<'
+    Priority: 3
+  - Regex: '^"'
+    Priority: 4
+
+# 让 clang-format 把这些不带分号的 Qt 宏当作完整语句,避免其后代码缩进错乱
+StatementMacros:
+  - Q_OBJECT
+  - QTEST_APPLESS_MAIN
+  - QTEST_GUILESS_MAIN
+  - QTEST_MAIN

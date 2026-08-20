@@ -1,0 +1,42 @@
+# 务实检查集:bugprone / modernize / performance / readability / cppcoreguidelines,
+# 减去与 Qt 惯用法冲突、或被 moc 生成代码与 Qt 宏误报的检查。逐条排除理由:
+#
+# -modernize-use-trailing-return-type      纯风格检查,尾置返回类型与 Qt 代码风格不符
+# -readability-redundant-access-specifiers Qt 惯例 public: 与 public slots:(及 signals:)相邻出现,
+#                                          对 clang-tidy 而言 slots/signals 是空宏,会被误报"重复访问修饰符"
+# -readability-identifier-length           spy、ok、i 这类短名在 Qt/测试代码里是惯用法
+# -readability-magic-numbers               布局行列号、演示用默认值按字面量写反而直观
+# -cppcoreguidelines-avoid-magic-numbers   (同上,两条是同一检查的别名)
+# -cppcoreguidelines-owning-memory         Qt 父子对象树接管所有权,"裸 new 挂父对象"是官方推荐写法,
+#                                          该检查会把每个 new QWidget(parent) 都报成泄漏隐患
+# -cppcoreguidelines-pro-type-vararg       QTest 宏(QVERIFY2 等)与部分 Qt C 风格接口展开后触发
+# -cppcoreguidelines-pro-bounds-array-to-pointer-decay
+#                                          Q_OBJECT/QTEST_*_MAIN 等宏展开里的 argv/字面量数组衰减触发
+# -cppcoreguidelines-special-member-functions
+#                                          QObject 派生类由基类禁用拷贝,不需要五法则样板
+# -bugprone-easily-swappable-parameters    setRange(min, max) 这类成对同型参数是 Qt API 的常见形状,误报率高
+# -readability-convert-member-functions-to-static
+#                                          QTest 的测试槽必须是非静态成员函数(经元对象在实例上调用),
+#                                          不触碰 this 的测试用例会被误报"可改为 static"
+---
+Checks: >-
+  bugprone-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  cppcoreguidelines-*,
+  -modernize-use-trailing-return-type,
+  -readability-redundant-access-specifiers,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-special-member-functions,
+  -bugprone-easily-swappable-parameters,
+  -readability-convert-member-functions-to-static
+WarningsAsErrors: ''
+# 只检查本项目 src/tests 下的头文件;build 目录里 moc 生成的代码不匹配该正则,自动豁免
+HeaderFilterRegex: '.*/qt-widgets-lab/(src|tests)/.*'
+FormatStyle: file

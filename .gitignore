@@ -1,0 +1,28 @@
+# ---- 构建产物 ----
+build/
+cmake-build-*/
+
+# 配置期在根目录生成的符号链接(指向 build 目录)
+compile_commands.json
+# clangd 索引缓存
+.cache/
+
+# ---- CMake ----
+# 个人本地预设,按官方建议不入库
+CMakeUserPresets.json
+
+# ---- macOS ----
+.DS_Store
+*.dSYM/
+
+# ---- IDE / 编辑器 ----
+# CLion / JetBrains
+.idea/
+# VS Code
+.vscode/
+# Xcode
+*.xcodeproj/
+xcuserdata/
+# Qt Creator
+CMakeLists.txt.user*
+*.autosave

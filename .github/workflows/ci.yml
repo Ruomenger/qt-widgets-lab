@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  macos:
+    name: macOS (Homebrew LLVM + Qt)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # 与本地开发环境保持一致:编译器用 Homebrew LLVM,Qt/CMake/Ninja 同样来自 Homebrew。
+      # 工具链文件通过 brew --prefix 动态定位,因此无需在此导出任何路径。
+      - name: Install toolchain via Homebrew
+        run: |
+          brew update --quiet
+          brew install --quiet cmake ninja qt llvm
+
+      - name: Configure
+        run: cmake --preset default
+
+      - name: Build (Debug)
+        run: cmake --build --preset debug
+
+      - name: Test (Debug)
+        run: ctest --preset debug
+
+      - name: clang-format check
+        run: cmake --build --preset format-check
+
+      - name: clang-tidy
+        run: cmake --build --preset tidy

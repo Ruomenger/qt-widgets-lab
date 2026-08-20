@@ -1,0 +1,126 @@
+{
+    "$comment": "schema 版本选 10(CMake 3.31+ 可解析,含 $comment 与 workflowPresets)。CMake 4.4 最高支持 12,但 12 会把能解析本文件的最低 CMake 抬到 4.4,与 cmake_minimum_required 的 3.28 下限不符,且 12 新增字段本项目用不到。",
+    "version": 10,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 31,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja Multi-Config",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "toolchainFile": "${sourceDir}/cmake/homebrew-llvm-toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Darwin"
+            }
+        },
+        {
+            "name": "default",
+            "displayName": "Ninja Multi-Config (Homebrew LLVM)",
+            "$comment": "一次配置同时覆盖 Debug / Release / RelWithDebInfo,用 buildPresets 的 configuration 字段切换",
+            "inherits": "base"
+        },
+        {
+            "name": "asan",
+            "displayName": "ASan + UBSan (Homebrew LLVM)",
+            "inherits": "base",
+            "cacheVariables": {
+                "QTWL_SANITIZE": "ON"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "debug",
+            "configurePreset": "default",
+            "configuration": "Debug"
+        },
+        {
+            "name": "release",
+            "configurePreset": "default",
+            "configuration": "Release"
+        },
+        {
+            "name": "relwithdebinfo",
+            "configurePreset": "default",
+            "configuration": "RelWithDebInfo"
+        },
+        {
+            "name": "asan",
+            "configurePreset": "asan",
+            "configuration": "Debug"
+        },
+        {
+            "name": "format-check",
+            "$comment": "CI 用:只跑 clang-format 检查,不编译",
+            "configurePreset": "default",
+            "configuration": "Debug",
+            "targets": ["format-check"]
+        },
+        {
+            "name": "tidy",
+            "configurePreset": "default",
+            "configuration": "Debug",
+            "targets": ["tidy"]
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "test-base",
+            "hidden": true,
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "stopOnFailure": false
+            }
+        },
+        {
+            "name": "debug",
+            "inherits": "test-base",
+            "configurePreset": "default",
+            "configuration": "Debug"
+        },
+        {
+            "name": "release",
+            "inherits": "test-base",
+            "configurePreset": "default",
+            "configuration": "Release"
+        },
+        {
+            "name": "asan",
+            "inherits": "test-base",
+            "configurePreset": "asan",
+            "configuration": "Debug"
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "debug",
+            "displayName": "configure + build + test (Debug)",
+            "steps": [
+                { "type": "configure", "name": "default" },
+                { "type": "build", "name": "debug" },
+                { "type": "test", "name": "debug" }
+            ]
+        },
+        {
+            "name": "asan",
+            "displayName": "configure + build + test (ASan+UBSan)",
+            "steps": [
+                { "type": "configure", "name": "asan" },
+                { "type": "build", "name": "asan" },
+                { "type": "test", "name": "asan" }
+            ]
+        }
+    ]
+}
